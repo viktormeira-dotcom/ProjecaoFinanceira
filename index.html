@@ -4008,9 +4008,14 @@ async function processarComandoFormalAssistente(cmd0, arquivoParam = null) {
 
     const labelMes = document.getElementById('label-mes-ano')?.innerText || document.querySelector('.selector-mes')?.innerText || '';
 
+    const token = await firebase.auth().currentUser.getIdToken();
+
     const response = await fetch(urlFunction, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
       body: JSON.stringify({
         mensagem: cmd0,
         transacoesContexto: transacoesEnvio,
@@ -4019,12 +4024,16 @@ async function processarComandoFormalAssistente(cmd0, arquivoParam = null) {
         faturasCalculadasContexto: faturasCalculadasDoSistema,
         totaisTela: totaisPainel,
         mesVisualizacao: labelMes,
-        usuarioAutenticado: true,
         arquivo: arquivoParam,
         dataHoje: hojeIso,
         historicoChat: historicoChat
       })
     });
+
+    if (response.status === 401) {
+      addMsgAssistente('Sessão expirada. Faça login novamente para continuar.', 'ia');
+      return;
+    }
 
     const data = await response.json();
 
