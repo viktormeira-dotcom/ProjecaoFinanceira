@@ -503,64 +503,73 @@
         </div>
 
 <!-- TAB: CARTÕES & PARCELAS (REESTRUTURADA EM LARGURA TOTAL) -->
-        <div id="tab-cards" class="hidden space-y-6">
-            <!-- Cabeçalho com Título + Botão de Ação -->
-            <div class="border-b border-theme pb-4 flex justify-between items-center">
-                <div>
-                    <h2 class="text-2xl font-bold text-primary flex items-center gap-2">
-                        <i data-lucide="credit-card" class="w-6 h-6 text-purple-400"></i> Cartões de Crédito & Faturas
-                    </h2>
-                    <p class="text-sm text-muted mt-1">Gerencie os seus cartões e acompanhe o fechamento das faturas mês a mês.</p>
-                </div>
-                <!-- BOTÃO QUE ABRE O MODAL -->
-                <button onclick="abrirModalCartao()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
-                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Novo Cartão
-                </button>
-            </div>
+<div id="tab-cards" class="hidden space-y-6">
+    <!-- Cabeçalho com Título + Botão de Ação -->
+    <div class="border-b border-theme pb-4 flex justify-between items-center">
+        <div>
+            <h2 class="text-2xl font-bold text-primary flex items-center gap-2">
+                <i data-lucide="credit-card" class="w-6 h-6 text-purple-400"></i> Cartões de Crédito & Faturas
+            </h2>
+            <p class="text-sm text-muted mt-1">Gerencie os seus cartões e acompanhe o fechamento das faturas mês a mês.</p>
+        </div>
+        <!-- BOTÃO QUE ABRE O MODAL -->
+        <button onclick="abrirModalCartao()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Novo Cartão
+        </button>
+    </div>
 
-            <!-- Painel Principal de Faturas em Largura Total -->
-            <div class="bg-card border border-theme rounded-2xl p-6 space-y-4">
-                <div class="flex justify-between items-center border-b border-theme pb-3">
-                    <h3 class="font-bold text-primary text-lg flex items-center gap-2">
-                        <i data-lucide="calendar" class="w-5 h-5 text-purple-400"></i> Faturas do Mês Visitado (<span id="cartao-mes-rotulo"></span>)
-                    </h3>
-                </div>
-                <!-- CONTAINER DAS FATURAS -->
-                <div id="container-cartoes" class="space-y-6"></div>
-            </div>
+    <!-- Painel Principal de Faturas em Largura Total -->
+    <div class="bg-card border border-theme rounded-2xl p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-theme pb-3">
+            <h3 class="font-bold text-primary text-lg flex items-center gap-2">
+                <i data-lucide="calendar" class="w-5 h-5 text-purple-400"></i> Faturas do Mês Visitado (<span id="cartao-mes-rotulo"></span>)
+            </h3>
+        </div>
+        <!-- CONTAINER DAS FATURAS (CARDS LADO A LADO) -->
+<div id="container-cartoes" class="space-y-6"></div>
+</div>
 
-            <!-- Form Lançar Compra Parcelada (Mantido oculto para compatibilidade de seletores) -->
-            <div class="hidden bg-card border border-theme rounded-2xl p-5 space-y-4">
-                <h3 class="font-bold text-primary flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-purple-400"></i> Lançar Compra / Parcelamento</h3>
-                <form onsubmit="lancarCompraParcelada(event)" class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-medium text-muted mb-1">Cartão Destino</label>
-                        <select id="p-cartao" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500"></select>
+<!-- Form Lançar Compra Parcelada (Desativado visualmente) -->
+<div class="hidden bg-card border border-theme rounded-2xl p-5 space-y-4">
+    <h3 class="font-bold text-primary flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 text-purple-400"></i> Lançar Compra / Parcelamento</h3>
+    <form onsubmit="lancarCompraParcelada(event)" class="space-y-3">
+        <div>
+            <label class="block text-xs font-medium text-muted mb-1">Cartão Destino</label>
+            <select id="p-cartao" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500"></select>
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-muted mb-1">Descrição</label>
+            <input type="text" id="p-descricao" placeholder="Ex: Notebook, Viagem" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-muted mb-1">Categoria da Compra</label>
+            <select id="p-categoria" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+            <div>
+                <label class="block text-xs font-medium text-muted mb-1">Valor Total (R$)</label>
+                <input type="number" step="0.01" id="p-valor" placeholder="1200.00" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-muted mb-1">Nº Parcelas</label>
+                <input type="number" min="1" max="72" id="p-parcelas" placeholder="12" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
+            </div>
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-muted mb-1">Data da 1ª Parcela</label>
+            <input type="date" id="p-data-inicio" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
+        </div>
+        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Registrar Compra</button>
+    </form>
+</div>
+
+                <!-- Painel de Cartões e Faturas -->
+                <div class="lg:col-span-2 bg-card border border-theme rounded-2xl p-5 space-y-4">
+                    <div class="flex justify-between items-center border-b border-theme pb-3">
+                        <h3 class="font-bold text-primary">Faturas do Mês Visitado (<span id="cartao-mes-rotulo"></span>)</h3>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-muted mb-1">Descrição</label>
-                        <input type="text" id="p-descricao" placeholder="Ex: Notebook, Viagem" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-muted mb-1">Categoria da Compra</label>
-                        <select id="p-categoria" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500"></select>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-medium text-muted mb-1">Valor Total (R$)</label>
-                            <input type="number" step="0.01" id="p-valor" placeholder="1200.00" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-muted mb-1">Nº Parcelas</label>
-                            <input type="number" min="1" max="72" id="p-parcelas" placeholder="12" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-muted mb-1">Data da 1ª Parcela</label>
-                        <input type="date" id="p-data-inicio" required class="w-full bg-subcard border border-theme rounded-xl px-3.5 py-2 text-sm text-primary focus:outline-none focus:border-purple-500">
-                    </div>
-                    <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Registrar Compra</button>
-                </form>
+                    <div id="container-cartoes" class="space-y-6"></div>
+                </div>
             </div>
         </div>
 
@@ -1442,17 +1451,22 @@
 
         let chartEvolucaoObj = null;
         let chartCategoriaObj = null;
+	let unsubscribeFirestore = null;
 
-        // ================= SINCRONIZAÇÃO FIRESTORE =================
-        firebase.auth().onAuthStateChanged(async (user) => {
+        // ================= SINCRONIZAÇÃO FIRESTORE (TEMPO REAL) =================
+        firebase.auth().onAuthStateChanged((user) => {
             if (user) {
                 currentUser = user;
                 usuarioLogado = true;
                 localStorage.setItem('pf_logado', 'true');
                 document.getElementById('tela-login').classList.add('hidden');
-                
-                await carregarDadosFirestore(user.uid);
+
+                iniciarEscutaFirestore(user.uid);
             } else {
+                if (unsubscribeFirestore) {
+                    unsubscribeFirestore();
+                    unsubscribeFirestore = null;
+                }
                 currentUser = null;
                 usuarioLogado = false;
                 localStorage.removeItem('pf_logado');
@@ -1460,52 +1474,57 @@
             }
         });
 
-        async function carregarDadosFirestore(uid) {
-            try {
-                const docRef = db.collection('usuarios').doc(uid);
-                const docSnap = await docRef.get();
+        function iniciarEscutaFirestore(uid) {
+            if (unsubscribeFirestore) unsubscribeFirestore();
 
-                if (docSnap.exists) {
-                    const data = docSnap.data();
-                    if (data.transacoes) transacoes = data.transacoes;
-                    if (data.cartoes) cartoes = data.cartoes;
-                    if (data.parcelamentos) parcelamentos = data.parcelamentos;
-                    if (data.categorias) categorias = data.categorias;
-                    if (data.faturasFechadas) faturasFechadas = data.faturasFechadas;
-                    if (data.perfilUsuario) perfilUsuario = data.perfilUsuario;
-                } else {
-                    if (currentUser) {
-                        perfilUsuario.nome = currentUser.displayName || perfilUsuario.nome;
-                        perfilUsuario.email = currentUser.email || perfilUsuario.email;
-                        perfilUsuario.fotoUrl = currentUser.photoURL || perfilUsuario.fotoUrl;
+            const docRef = db.collection('usuarios').doc(uid);
+
+            unsubscribeFirestore = docRef.onSnapshot(async (docSnap) => {
+                try {
+                    if (docSnap.exists) {
+                        const data = docSnap.data();
+                        if (data.transacoes) transacoes = data.transacoes;
+                        if (data.cartoes) cartoes = data.cartoes;
+                        if (data.parcelamentos) parcelamentos = data.parcelamentos;
+                        if (data.categorias) categorias = data.categorias;
+                        if (data.faturasFechadas) faturasFechadas = data.faturasFechadas;
+                        if (data.perfilUsuario) perfilUsuario = data.perfilUsuario;
+                    } else {
+                        if (currentUser) {
+                            perfilUsuario.nome = currentUser.displayName || perfilUsuario.nome;
+                            perfilUsuario.email = currentUser.email || perfilUsuario.email;
+                            perfilUsuario.fotoUrl = currentUser.photoURL || perfilUsuario.fotoUrl;
+                        }
+
+                        await docRef.set({
+                            transacoes: transacoes,
+                            cartoes: cartoes,
+                            parcelamentos: parcelamentos,
+                            categorias: categorias,
+                            faturasFechadas: faturasFechadas,
+                            perfilUsuario: perfilUsuario,
+                            ultimaupdate: firebase.firestore.FieldValue.serverTimestamp()
+                        });
                     }
 
-                    await docRef.set({
-                        transacoes: transacoes,
-                        cartoes: cartoes,
-                        parcelamentos: parcelamentos,
-                        categorias: categorias,
-                        faturasFechadas: faturasFechadas,
-                        perfilUsuario: perfilUsuario,
-                        ultimaupdate: firebase.firestore.FieldValue.serverTimestamp()
-                    });
+                    localStorage.setItem('pf_transacoes_v13', JSON.stringify(transacoes));
+                    localStorage.setItem('pf_cartoes_v13', JSON.stringify(cartoes));
+                    localStorage.setItem('pf_parcelamentos_v13', JSON.stringify(parcelamentos));
+                    localStorage.setItem('pf_categorias_v13', JSON.stringify(categorias));
+                    localStorage.setItem('pf_faturas_v13', JSON.stringify(faturasFechadas));
+                    localStorage.setItem('pf_perfil_v13', JSON.stringify(perfilUsuario));
+                } catch (err) {
+                    console.error("Erro ao processar dados do Firestore:", err);
+                } finally {
+                    carregarDadosPerfilUI();
+                    atualizarUI();
                 }
-
-                localStorage.setItem('pf_transacoes_v13', JSON.stringify(transacoes));
-                localStorage.setItem('pf_cartoes_v13', JSON.stringify(cartoes));
-                localStorage.setItem('pf_parcelamentos_v13', JSON.stringify(parcelamentos));
-                localStorage.setItem('pf_categorias_v13', JSON.stringify(categorias));
-                localStorage.setItem('pf_faturas_v13', JSON.stringify(faturasFechadas));
-                localStorage.setItem('pf_perfil_v13', JSON.stringify(perfilUsuario));
-
-            } catch (err) {
-                console.error("Erro ao carregar dados do Firestore:", err);
-            } finally {
+            }, (err) => {
+                console.error("Erro na sincronização em tempo real do Firestore:", err);
                 carregarDadosPerfilUI();
                 atualizarUI();
-            }
+            });
         }
-
         async function salvarStorage() {
             localStorage.setItem('pf_categorias_v13', JSON.stringify(categorias));
             localStorage.setItem('pf_transacoes_v13', JSON.stringify(transacoes));
@@ -1749,20 +1768,32 @@
             salvarStorage();
         }
 
-function cancelarEdicaoCartao() {
+        function editarCartao(id) {
+            const c = cartoes.find(x => String(x.id) === String(id));
+            if (!c) return;
+            document.getElementById('c-edit-id').value = c.id;
+            document.getElementById('c-nome').value = c.nome;
+            document.getElementById('c-fechamento').value = c.fechamento;
+            document.getElementById('c-vencimento').value = c.vencimento;
+
+            document.getElementById('card-form-title').innerHTML = `<i data-lucide="edit-2" class="w-5 h-5 text-purple-400"></i> Editar Cartão`;
+            document.getElementById('btn-salvar-cartao').textContent = 'Guardar Alterações';
+            document.getElementById('btn-cancelar-edit-cartao').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function cancelarEdicaoCartao() {
             document.getElementById('c-edit-id').value = '';
             document.getElementById('c-nome').value = '';
             document.getElementById('c-fechamento').value = '';
             document.getElementById('c-vencimento').value = '';
 
-            const titleEl = document.getElementById('card-form-title');
-            if (titleEl) titleEl.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-purple-400"></i> Cadastrar Cartão`;
-            const btnSalvar = document.getElementById('btn-salvar-cartao');
-            if (btnSalvar) btnSalvar.textContent = 'Salvar Cartão';
-            const btnCancelar = document.getElementById('btn-cancelar-edit-cartao');
-            if (btnCancelar) btnCancelar.classList.add('hidden');
-            if (window.lucide) lucide.createIcons();
+            document.getElementById('card-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-purple-400"></i> Cadastrar Cartão`;
+            document.getElementById('btn-salvar-cartao').textContent = 'Adicionar Cartão';
+            document.getElementById('btn-cancelar-edit-cartao').classList.add('hidden');
+            lucide.createIcons();
         }
+
         function calcularParcelaAtivaNoMes(p, ano, mes) {
             const dataIni = new Date((p.dataInicio || p.data) + 'T00:00:00');
             const anoIni = dataIni.getFullYear();
@@ -3926,51 +3957,10 @@ async function processarComandoFormalAssistente(cmd0, arquivoParam = null) {
       return;
     }
 
-    const todasTransacoes = (typeof transacoes !== 'undefined' && Array.isArray(transacoes)) ? transacoes : [];
+    const transacoesEnvio = (typeof transacoes !== 'undefined' && Array.isArray(transacoes)) ? transacoes : [];
     const cartoesEnvio = (typeof cartoes !== 'undefined' && Array.isArray(cartoes)) ? cartoes : [];
     const parcelamentosEnvio = (typeof parcelamentos !== 'undefined' && Array.isArray(parcelamentos)) ? parcelamentos : [];
-    const hojeObj = new Date();
-    const hojeIso = hojeObj.toISOString().split('T')[0];
-
-    // Últimos 3 meses + mês atual + lançamentos futuros vão 100% detalhados; meses anteriores vão resumidos por categoria
-    const limiteDetalhe = new Date(hojeObj.getFullYear(), hojeObj.getMonth() - 3, 1);
-    const transacoesDetalhadas = [];
-    const resumoHistoricoMap = {};
-
-    todasTransacoes.forEach(t => {
-      if (!t || !t.data) {
-        transacoesDetalhadas.push(t);
-        return;
-      }
-      const dT = new Date(t.data + 'T00:00:00');
-      if (isNaN(dT.getTime()) || dT >= limiteDetalhe) {
-        transacoesDetalhadas.push(t);
-      } else {
-        const mesAno = t.data.substring(0, 7);
-        const cat = t.categoria || 'Geral';
-        const chave = `${mesAno}|${t.tipo}|${cat}`;
-        if (!resumoHistoricoMap[chave]) {
-          resumoHistoricoMap[chave] = { mesAno, tipo: t.tipo, categoria: cat, valorTotal: 0, qtd: 0 };
-        }
-        resumoHistoricoMap[chave].valorTotal += Number(t.valor || 0);
-        resumoHistoricoMap[chave].qtd += 1;
-      }
-    });
-
-    const resumosHistoricos = Object.values(resumoHistoricoMap)
-      .sort((a, b) => a.mesAno.localeCompare(b.mesAno))
-      .map(r => ({
-        id: `resumo_${r.mesAno}_${r.tipo}_${r.categoria}`,
-        descricao: `[RESUMO HISTÓRICO ${r.mesAno}] ${r.categoria} (${r.qtd} lançamentos)`,
-        valor: Number(r.valorTotal.toFixed(2)),
-        tipo: r.tipo,
-        categoria: r.categoria,
-        pago: true,
-        data: `${r.mesAno}-01`,
-        isResumoHistorico: true
-      }));
-
-    const transacoesEnvio = [...resumosHistoricos, ...transacoesDetalhadas];
+    const hojeIso = new Date().toISOString().split('T')[0];
 
     const faturasCalculadasDoSistema = [];
     const dataRef = (typeof dataAtual !== 'undefined') ? dataAtual : new Date();
@@ -4341,32 +4331,32 @@ function executarAcaoConfirmada(acao) {
     if (typeof atualizarUI === 'function') atualizarUI();
     addMsgAssistente(`Lançamento(s) atualizado(s) com sucesso!`, 'ia');
   }
-else if (tipo === 'EXCLUIR' && Array.isArray(itens)) {
+  else if (tipo === 'EXCLUIR' && Array.isArray(itens)) {
     let excluidosCount = 0;
 
     itens.forEach(item => {
       if (typeof transacoes !== 'undefined' && Array.isArray(transacoes)) {
         const tamanhoInicial = transacoes.length;
-        transacoes = transacoes.filter(t => {
+        window.transacoes = transacoes.filter(t => {
           const idBate = item.id && String(t.id) === String(item.id);
           const descBate = item.descricao && t.descricao.toLowerCase().includes(item.descricao.toLowerCase());
           return !(idBate || descBate);
         });
-        if (transacoes.length < tamanhoInicial) excluidosCount += (tamanhoInicial - transacoes.length);
+        if (transacoes.length < tamanhoInicial) excluidosCount++;
       }
 
       if (typeof parcelamentos !== 'undefined' && Array.isArray(parcelamentos)) {
         const tamanhoInicialP = parcelamentos.length;
-        parcelamentos = parcelamentos.filter(p => {
+        window.parcelamentos = parcelamentos.filter(p => {
           const idBate = item.id && String(p.id) === String(item.id);
           const descBate = item.descricao && p.descricao.toLowerCase().includes(item.descricao.toLowerCase());
           return !(idBate || descBate);
         });
-        if (parcelamentos.length < tamanhoInicialP) excluidosCount += (tamanhoInicialP - parcelamentos.length);
+        if (parcelamentos.length < tamanhoInicialP) excluidosCount++;
       }
     });
 
-if (typeof salvarStorage === 'function') salvarStorage();
+    if (typeof salvarStorage === 'function') salvarStorage();
     if (typeof atualizarUI === 'function') atualizarUI();
     addMsgAssistente(`${excluidosCount > 0 ? excluidosCount : itens.length} lançamento(s) excluído(s) com sucesso!`, 'ia');
   }
@@ -4463,21 +4453,17 @@ function salvarCartaoModal(e) {
     }
     fecharModalCartao();
 }
+
+// INCLUÍDO: AJUSTE NA FUNÇÃO DE EDITAR CARTÃO EXISTENTE
+// (Caso você tenha uma função editarCartao, faça ela abrir o modal)
 function editarCartao(id) {
-    const c = cartoes.find(x => String(x.id) === String(id));
+    const c = cartoes.find(item => String(item.id) === String(id));
     if (!c) return;
     document.getElementById('c-edit-id').value = c.id;
     document.getElementById('c-nome').value = c.nome;
     document.getElementById('c-fechamento').value = c.fechamento;
     document.getElementById('c-vencimento').value = c.vencimento;
-
-    const tituloModal = document.getElementById('card-form-title');
-    if (tituloModal) {
-        tituloModal.innerHTML = `<i data-lucide="edit-2" class="w-5 h-5 text-purple-400"></i> Editar Cartão`;
-    }
-    const btnSalvar = document.getElementById('btn-salvar-cartao');
-    if (btnSalvar) btnSalvar.textContent = 'Guardar Alterações';
-
+    document.getElementById('card-form-title').innerHTML = `<i data-lucide="edit" class="w-5 h-5 text-purple-400"></i> Editar Cartão`;
     document.getElementById('modal-cartao').classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
 }
