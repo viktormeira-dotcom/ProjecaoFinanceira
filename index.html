@@ -1452,6 +1452,7 @@
         let chartEvolucaoObj = null;
         let chartCategoriaObj = null;
 	let unsubscribeFirestore = null;
+        let versaoLocalDados = 0;
 
         // ================= SINCRONIZAÇÃO FIRESTORE (TEMPO REAL) =================
         firebase.auth().onAuthStateChanged((user) => {
@@ -1469,6 +1470,7 @@
                 }
                 currentUser = null;
                 usuarioLogado = false;
+                versaoLocalDados = 0;
                 localStorage.removeItem('pf_logado');
                 document.getElementById('tela-login').classList.remove('hidden');
             }
@@ -1489,6 +1491,7 @@
                         if (data.categorias) categorias = data.categorias;
                         if (data.faturasFechadas) faturasFechadas = data.faturasFechadas;
                         if (data.perfilUsuario) perfilUsuario = data.perfilUsuario;
+                        versaoLocalDados = data.versaoDados || 0;
                     } else {
                         if (currentUser) {
                             perfilUsuario.nome = currentUser.displayName || perfilUsuario.nome;
@@ -1496,6 +1499,7 @@
                             perfilUsuario.fotoUrl = currentUser.photoURL || perfilUsuario.fotoUrl;
                         }
 
+                        versaoLocalDados = 1;
                         await docRef.set({
                             transacoes: transacoes,
                             cartoes: cartoes,
@@ -1503,6 +1507,7 @@
                             categorias: categorias,
                             faturasFechadas: faturasFechadas,
                             perfilUsuario: perfilUsuario,
+                            versaoDados: versaoLocalDados,
                             ultimaupdate: firebase.firestore.FieldValue.serverTimestamp()
                         });
                     }
@@ -1525,29 +1530,70 @@
                 atualizarUI();
             });
         }
-        async function salvarStorage() {
+	async function salvarStorage() {
+            if (currentUser) {
+                const docRef = db.collection('usuarios').doc(currentUser.uid);
+                try {
+                    await db.runTransaction(async (transaction) => {
+                        const docSnap = await transaction.get(docRef);
+                        const versaoNuvem = docSnap.exists ? (docSnap.data().versaoDados || 0) : 0;
+
+                        // Se outro navegador salvou algo mais recente, bloqueia a sobrescrita
+                        if (versaoNuvem > versaoLocalDados) {
+                            throw new Error('CONFLITO_VERSAO');
+                        }
+
+                        const novaVersao = versaoNuvem + 1;
+
+                        transaction.set(docRef, {
+                            transacoes,
+                            cartoes,
+                            parcelamentos,
+                            categorias,
+                            faturasFechadas,
+                            perfilUsuario,
+                            versaoDados: novaVersao,
+                            ultimaupdate: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+
+                        versaoLocalDados = novaVersao;
+                    });
+                } catch (e) {
+                    if (e.message === 'CONFLITO_VERSAO') {
+                        alert('Atenção: Outro dispositivo atualizou os dados recentemente. Vamos sincronizar sua tela agora para não perder os lançamentos. Depois, refaça sua última ação.');
+                        
+                        const snapAtual = await docRef.get();
+                        if (snapAtual.exists) {
+                            const data = snapAtual.data();
+                            transacoes = data.transacoes || [];
+                            cartoes = data.cartoes || [];
+                            parcelamentos = data.parcelamentos || [];
+                            categorias = data.categorias || [...PADRAO_CATEGORIAS];
+                            faturasFechadas = data.faturasFechadas || [];
+                            if (data.perfilUsuario) perfilUsuario = data.perfilUsuario;
+                            versaoLocalDados = data.versaoDados || 0;
+                        }
+
+                        localStorage.setItem('pf_categorias_v13', JSON.stringify(categorias));
+                        localStorage.setItem('pf_transacoes_v13', JSON.stringify(transacoes));
+                        localStorage.setItem('pf_cartoes_v13', JSON.stringify(cartoes));
+                        localStorage.setItem('pf_parcelamentos_v13', JSON.stringify(parcelamentos));
+                        localStorage.setItem('pf_faturas_v13', JSON.stringify(faturasFechadas));
+                        localStorage.setItem('pf_perfil_v13', JSON.stringify(perfilUsuario));
+
+                        atualizarUI();
+                        return;
+                    }
+                    console.error("Erro ao salvar no Firestore:", e);
+                }
+            }
+
             localStorage.setItem('pf_categorias_v13', JSON.stringify(categorias));
             localStorage.setItem('pf_transacoes_v13', JSON.stringify(transacoes));
             localStorage.setItem('pf_cartoes_v13', JSON.stringify(cartoes));
             localStorage.setItem('pf_parcelamentos_v13', JSON.stringify(parcelamentos));
             localStorage.setItem('pf_faturas_v13', JSON.stringify(faturasFechadas));
             localStorage.setItem('pf_perfil_v13', JSON.stringify(perfilUsuario));
-
-            if (currentUser) {
-                try {
-                    await db.collection('usuarios').doc(currentUser.uid).set({
-                        transacoes,
-                        cartoes,
-                        parcelamentos,
-                        categorias,
-                        faturasFechadas,
-                        perfilUsuario,
-                        ultimaupdate: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true });
-                } catch (e) {
-                    console.error("Erro ao salvar no Firestore:", e);
-                }
-            }
 
             atualizarUI();
         }
