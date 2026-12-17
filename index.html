@@ -25,38 +25,129 @@
     <!-- API Oficial Google Identity Services -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-    <style id="custom-theme-styles">
+<style id="custom-theme-styles">
         @keyframes glow {
             0%, 100% { filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.6)); }
-            50% { filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.9)); }
+            50% { filter: drop-shadow(0 0 18px rgba(6, 182, 212, 0.95)); }
         }
         .title-glow {
             animation: glow 3s infinite ease-in-out;
         }
 
+        /* Controle de animações (aba Personalizar) */
         .anim-enabled * {
-            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.2s ease, opacity 0.3s ease !important;
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, opacity 0.25s ease !important;
         }
         .anim-disabled * {
             transition: none !important;
             animation: none !important;
         }
 
-        body.theme-dark { background-color: #0b0f17; color: #f3f4f6; }
-        .theme-dark .bg-card { background-color: #111827; }
-        .theme-dark .bg-subcard { background-color: #1f2937; }
-        .theme-dark .border-theme { border-color: #1f2937; }
-        .theme-dark .text-primary { color: #f3f4f6; }
-        .theme-dark .text-muted { color: #9ca3af; }
-        .theme-dark .header-bg { background-color: #111827; border-color: #1f2937; }
+        /* ================= MODO ESCURO TECNOLÓGICO ================= */
+        body.theme-dark {
+            background-color: #060913;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.10), transparent 35%),
+                linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+            color: #f3f4f6;
+        }
+        .theme-dark .bg-card {
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .theme-dark .bg-subcard {
+            background: rgba(30, 41, 59, 0.65);
+        }
+        .theme-dark .border-theme {
+            border-color: rgba(56, 189, 248, 0.16);
+        }
+        .theme-dark .text-primary { color: #f8fafc; }
+        .theme-dark .text-muted { color: #94a3b8; }
+        .theme-dark .header-bg {
+            background: rgba(6, 9, 19, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-color: rgba(16, 185, 129, 0.22);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+        }
 
-        body.theme-light { background-color: #f8fafc; color: #0f172a; }
-        .theme-light .bg-card { background-color: #ffffff; }
-        .theme-light .bg-subcard { background-color: #f1f5f9; }
-        .theme-light .border-theme { border-color: #e2e8f0; }
+        /* ================= MODO CLARO TECNOLÓGICO ================= */
+        body.theme-light {
+            background-color: #f1f5f9;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+                linear-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 36px 36px, 36px 36px;
+            background-attachment: fixed;
+            color: #0f172a;
+        }
+        .theme-light .bg-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .theme-light .bg-subcard { background: rgba(241, 245, 249, 0.85); }
+        .theme-light .border-theme { border-color: #cbd5e1; }
         .theme-light .text-primary { color: #0f172a; }
         .theme-light .text-muted { color: #64748b; }
-        .theme-light .header-bg { background-color: #ffffff; border-color: #e2e8f0; }
+        .theme-light .header-bg {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(14px);
+            border-color: #cbd5e1;
+        }
+
+        /* ================= HOVER TECNOLÓGICO NOS CARDS E BOTÕES ================= */
+        .anim-enabled .bg-card:hover {
+            border-color: rgba(16, 185, 129, 0.42);
+            box-shadow: 0 12px 32px rgba(16, 185, 129, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .anim-enabled button:active {
+            transform: scale(0.96);
+        }
+        input:focus, select:focus {
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+        }
+
+        /* ================= EFEITO DE PULSO NO LOCAL DO CLIQUE ================= */
+        .tech-click-pulse {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999999;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            transform: translate(-50%, -50%) scale(0.2);
+            border: 2px solid #10b981;
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.9), inset 0 0 8px rgba(6, 182, 212, 0.8);
+            animation: techPulseExpand 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .tech-click-core {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999999;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22d3ee;
+            transform: translate(-50%, -50%) scale(1);
+            box-shadow: 0 0 10px #22d3ee;
+            animation: techCoreFade 0.35s ease-out forwards;
+        }
+        @keyframes techPulseExpand {
+            0% { transform: translate(-50%, -50%) scale(0.2); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(4.5); opacity: 0; }
+        }
+        @keyframes techCoreFade {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+        }
     </style>
 </head>
 <body class="theme-dark anim-enabled font-sans min-h-screen">
@@ -4505,4 +4596,29 @@ function editarCartao(id) {
     document.getElementById('modal-cartao').classList.remove('hidden');
     if (window.lucide) lucide.createIcons();
 }
+// ================= EFEITO TECNOLÓGICO NO LOCAL DO CLIQUE =================
+document.addEventListener('click', function (e) {
+    // Respeita a configuração "Sem Animação" da aba Personalizar
+    if (document.body.classList.contains('anim-disabled')) return;
+
+    // Anel externo neon que se expande
+    const pulse = document.createElement('span');
+    pulse.className = 'tech-click-pulse';
+    pulse.style.left = `${e.clientX}px`;
+    pulse.style.top = `${e.clientY}px`;
+
+    // Núcleo ciano brilhante no centro do clique
+    const core = document.createElement('span');
+    core.className = 'tech-click-core';
+    core.style.left = `${e.clientX}px`;
+    core.style.top = `${e.clientY}px`;
+
+    document.body.appendChild(pulse);
+    document.body.appendChild(core);
+
+    setTimeout(() => {
+        pulse.remove();
+        core.remove();
+    }, 600);
+});
 </script>
