@@ -562,17 +562,7 @@
         <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Registrar Compra</button>
     </form>
 </div>
-
-                <!-- Painel de Cartões e Faturas -->
-                <div class="lg:col-span-2 bg-card border border-theme rounded-2xl p-5 space-y-4">
-                    <div class="flex justify-between items-center border-b border-theme pb-3">
-                        <h3 class="font-bold text-primary">Faturas do Mês Visitado (<span id="cartao-mes-rotulo"></span>)</h3>
-                    </div>
-                    <div id="container-cartoes" class="space-y-6"></div>
-                </div>
-            </div>
-        </div>
-
+</div>
         <!-- TAB: PROVISÃO -->
         <div id="tab-provisoes" class="hidden space-y-6">
             <div class="border-b border-theme pb-4">
@@ -1828,15 +1818,18 @@
             lucide.createIcons();
         }
 
-        function cancelarEdicaoCartao() {
+function cancelarEdicaoCartao() {
             document.getElementById('c-edit-id').value = '';
             document.getElementById('c-nome').value = '';
             document.getElementById('c-fechamento').value = '';
             document.getElementById('c-vencimento').value = '';
 
-            document.getElementById('card-form-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-purple-400"></i> Cadastrar Cartão`;
-            document.getElementById('btn-salvar-cartao').textContent = 'Adicionar Cartão';
-            document.getElementById('btn-cancelar-edit-cartao').classList.add('hidden');
+            const titulo = document.getElementById('card-form-title');
+            if (titulo) titulo.innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-purple-400"></i> Cadastrar Cartão`;
+
+            const btnSalvar = document.getElementById('btn-salvar-cartao');
+            if (btnSalvar) btnSalvar.textContent = 'Salvar Cartão';
+
             lucide.createIcons();
         }
 
@@ -4377,13 +4370,13 @@ function executarAcaoConfirmada(acao) {
     if (typeof atualizarUI === 'function') atualizarUI();
     addMsgAssistente(`Lançamento(s) atualizado(s) com sucesso!`, 'ia');
   }
-  else if (tipo === 'EXCLUIR' && Array.isArray(itens)) {
+else if (tipo === 'EXCLUIR' && Array.isArray(itens)) {
     let excluidosCount = 0;
 
     itens.forEach(item => {
       if (typeof transacoes !== 'undefined' && Array.isArray(transacoes)) {
         const tamanhoInicial = transacoes.length;
-        window.transacoes = transacoes.filter(t => {
+        transacoes = transacoes.filter(t => {
           const idBate = item.id && String(t.id) === String(item.id);
           const descBate = item.descricao && t.descricao.toLowerCase().includes(item.descricao.toLowerCase());
           return !(idBate || descBate);
@@ -4393,7 +4386,7 @@ function executarAcaoConfirmada(acao) {
 
       if (typeof parcelamentos !== 'undefined' && Array.isArray(parcelamentos)) {
         const tamanhoInicialP = parcelamentos.length;
-        window.parcelamentos = parcelamentos.filter(p => {
+        parcelamentos = parcelamentos.filter(p => {
           const idBate = item.id && String(p.id) === String(item.id);
           const descBate = item.descricao && p.descricao.toLowerCase().includes(item.descricao.toLowerCase());
           return !(idBate || descBate);
@@ -4407,7 +4400,6 @@ function executarAcaoConfirmada(acao) {
     addMsgAssistente(`${excluidosCount > 0 ? excluidosCount : itens.length} lançamento(s) excluído(s) com sucesso!`, 'ia');
   }
 }
-
 function executarLancamentoAssistente(desc, valor, dataLancamento = null, tipo = 'despesa_fixa', categoria = 'Geral', pago = false) {
   try {
     if (typeof transacoes === 'undefined') return;
