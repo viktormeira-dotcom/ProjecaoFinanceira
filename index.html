@@ -833,6 +833,119 @@
                     </table>
                 </div>
             </div>
+
+            <!-- MODO CUBO DINÂMICO (OLAP / TABELA DINÂMICA) -->
+            <div id="box-modo-cubo" class="bg-card border border-theme rounded-2xl p-5 space-y-5">
+                <div class="flex flex-wrap justify-between items-center gap-3 border-b border-theme pb-3">
+                    <div>
+                        <h3 class="font-bold text-primary flex items-center gap-2 text-base">
+                            <i data-lucide="boxes" class="w-5 h-5 text-emerald-400"></i> Modo Cubo Dinâmico (Faturas Detalhadas + Colunas + Funções)
+                        </h3>
+                        <p class="text-xs text-muted">Escolha as colunas, cruze dimensões e aplique funções sobre lançamentos e itens de faturas fechadas (com categoria individual).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="aplicarPresetCubo('fatura_categoria')" class="px-3 py-1.5 bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 rounded-xl text-xs font-semibold transition">
+                            Preset: Faturas por Categoria
+                        </button>
+                        <button type="button" onclick="aplicarPresetCubo('matriz_cat_mes')" class="px-3 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 rounded-xl text-xs font-semibold transition">
+                            Preset: Categoria × Mês
+                        </button>
+                        <button type="button" onclick="aplicarPresetCubo('extrato_completo')" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-semibold transition">
+                            Preset: Detalhe Completo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Opções de Faturas Fechadas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-subcard/60 border border-theme rounded-xl p-3.5 text-xs">
+                    <label class="flex items-center gap-2 cursor-pointer text-primary font-medium">
+                        <input type="checkbox" id="cubo-detalhar-faturas" checked onchange="renderizarModoCubo()" class="w-4 h-4 accent-emerald-500 rounded">
+                        <span>Detalhar itens de fatura (mesmo fechadas)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-primary font-medium">
+                        <input type="checkbox" id="cubo-ocultar-consolidada" checked onchange="renderizarModoCubo()" class="w-4 h-4 accent-emerald-500 rounded">
+                        <span>Evitar duplicar valor da fatura consolidada</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-primary font-medium">
+                        <input type="checkbox" id="cubo-incluir-futuras" onchange="renderizarModoCubo()" class="w-4 h-4 accent-emerald-500 rounded">
+                        <span>Incluir parcelas futuras (quando sem mês fixo)</span>
+                    </label>
+                </div>
+
+                <!-- Configuração do Cubo: Linhas, Colunas Cruzadas, Função e Métrica -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div>
+                        <label class="block font-semibold text-muted uppercase mb-1">Agrupar Linhas por</label>
+                        <select id="cubo-linha-dim" onchange="renderizarModoCubo()" class="w-full bg-subcard border border-theme rounded-xl px-3 py-2 text-primary focus:outline-none focus:border-emerald-500">
+                            <option value="none">Sem agrupamento (Lista)</option>
+                            <option value="categoria" selected>Categoria</option>
+                            <option value="cartao">Cartão</option>
+                            <option value="tipoLabel">Origem / Tipo</option>
+                            <option value="statusFatura">Situação da Fatura / Status</option>
+                            <option value="mesChave">Mês/Ano</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-muted uppercase mb-1">Colunas Cruzadas (Matriz)</label>
+                        <select id="cubo-coluna-dim" onchange="renderizarModoCubo()" class="w-full bg-subcard border border-theme rounded-xl px-3 py-2 text-primary focus:outline-none focus:border-emerald-500">
+                            <option value="none">Nenhuma (Tabela Agrupada)</option>
+                            <option value="mesChave">Mês/Ano</option>
+                            <option value="statusFatura">Situação da Fatura / Status</option>
+                            <option value="cartao">Cartão</option>
+                            <option value="categoria">Categoria</option>
+                            <option value="tipoLabel">Origem / Tipo</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-muted uppercase mb-1">Função / Agregação</label>
+                        <select id="cubo-funcao" onchange="renderizarModoCubo()" class="w-full bg-subcard border border-theme rounded-xl px-3 py-2 text-primary focus:outline-none focus:border-emerald-500">
+                            <option value="sum" selected>Soma</option>
+                            <option value="count">Contagem</option>
+                            <option value="avg">Média</option>
+                            <option value="min">Mínimo</option>
+                            <option value="max">Máximo</option>
+                            <option value="pct">% do Total</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-muted uppercase mb-1">Campo Numérico</label>
+                        <select id="cubo-metrica" onchange="renderizarModoCubo()" class="w-full bg-subcard border border-theme rounded-xl px-3 py-2 text-primary focus:outline-none focus:border-emerald-500">
+                            <option value="valor" selected>Valor Parcela / Lançamento</option>
+                            <option value="valorTotalCompra">Valor Total da Compra</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Seletor Dinâmico de Colunas -->
+                <div class="space-y-2">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <span class="text-xs font-bold text-muted uppercase">Colunas Visíveis na Lista / Detalhe</span>
+                        <div class="flex items-center gap-2 text-[11px]">
+                            <button type="button" onclick="alternarTodasColunasCubo(true)" class="text-emerald-400 hover:underline">Marcar todas</button>
+                            <span class="text-muted">|</span>
+                            <button type="button" onclick="alternarTodasColunasCubo(false)" class="text-muted hover:text-primary">Padrão</button>
+                        </div>
+                    </div>
+                    <div id="cubo-colunas-checks" class="flex flex-wrap gap-2 text-xs"></div>
+                </div>
+
+                <!-- Ações de Exportação do Cubo -->
+                <div class="flex flex-wrap justify-between items-center gap-3 pt-2 border-t border-theme">
+                    <div id="cubo-resumo-stats" class="text-xs text-muted font-medium">0 registros no cubo</div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="exportarCubo('excel')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                            <i data-lucide="sheet" class="w-4 h-4"></i> Exportar Cubo (Excel)
+                        </button>
+                        <button type="button" onclick="exportarCubo('pdf')" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-1.5">
+                            <i data-lucide="file-type-2" class="w-4 h-4"></i> Exportar Cubo (PDF)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saída do Cubo -->
+                <div id="cubo-resultado-container" class="overflow-x-auto max-h-[460px] border border-theme rounded-xl"></div>
+            </div>
+
         </div>
 
         <!-- TAB: PERSONALIZAR -->
@@ -1893,20 +2006,6 @@
 
             cancelarEdicaoCartao();
             salvarStorage();
-        }
-
-        function editarCartao(id) {
-            const c = cartoes.find(x => String(x.id) === String(id));
-            if (!c) return;
-            document.getElementById('c-edit-id').value = c.id;
-            document.getElementById('c-nome').value = c.nome;
-            document.getElementById('c-fechamento').value = c.fechamento;
-            document.getElementById('c-vencimento').value = c.vencimento;
-
-            document.getElementById('card-form-title').innerHTML = `<i data-lucide="edit-2" class="w-5 h-5 text-purple-400"></i> Editar Cartão`;
-            document.getElementById('btn-salvar-cartao').textContent = 'Guardar Alterações';
-            document.getElementById('btn-cancelar-edit-cartao').classList.remove('hidden');
-            lucide.createIcons();
         }
 
 function cancelarEdicaoCartao() {
@@ -4622,3 +4721,389 @@ document.addEventListener('click', function (e) {
     }, 600);
 });
 </script>
+
+<script>
+// ================= MODO CUBO DINÂMICO (OLAP) =================
+const CUBO_COLUNAS_DEF = [
+    { key: 'data', label: 'Data', padrao: true },
+    { key: 'mesChave', label: 'Mês/Ano', padrao: false },
+    { key: 'descricao', label: 'Descrição', padrao: true },
+    { key: 'tipoLabel', label: 'Origem / Tipo', padrao: true },
+    { key: 'cartao', label: 'Cartão', padrao: true },
+    { key: 'parcela', label: 'Parcela', padrao: true },
+    { key: 'categoria', label: 'Categoria', padrao: true },
+    { key: 'statusFatura', label: 'Situação / Status', padrao: true },
+    { key: 'valor', label: 'Valor (R$)', padrao: true, align: 'right', num: true },
+    { key: 'valorTotalCompra', label: 'Total Compra', padrao: false, align: 'right', num: true }
+];
+
+let cuboColunasAtivas = CUBO_COLUNAS_DEF.filter(c => c.padrao).map(c => c.key);
+let cuboExportCache = { headers: [], rows: [], titulo: 'Cubo Financeiro' };
+
+function inicializarControlesCubo() {
+    const wrap = document.getElementById('cubo-colunas-checks');
+    if (!wrap) return;
+    wrap.innerHTML = CUBO_COLUNAS_DEF.map(col => {
+        const checked = cuboColunasAtivas.includes(col.key) ? 'checked' : '';
+        return `
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subcard border border-theme cursor-pointer hover:border-emerald-500/50">
+                <input type="checkbox" ${checked} onchange="toggleColunaCubo('${col.key}', this.checked)" class="w-3.5 h-3.5 accent-emerald-500 rounded">
+                <span class="text-primary">${col.label}</span>
+            </label>
+        `;
+    }).join('');
+}
+
+function toggleColunaCubo(key, checked) {
+    if (checked) {
+        if (!cuboColunasAtivas.includes(key)) cuboColunasAtivas.push(key);
+    } else {
+        cuboColunasAtivas = cuboColunasAtivas.filter(k => k !== key);
+        if (cuboColunasAtivas.length === 0) cuboColunasAtivas = ['descricao', 'valor'];
+    }
+    renderizarModoCubo();
+}
+
+function alternarTodasColunasCubo(todas) {
+    cuboColunasAtivas = todas
+        ? CUBO_COLUNAS_DEF.map(c => c.key)
+        : CUBO_COLUNAS_DEF.filter(c => c.padrao).map(c => c.key);
+    inicializarControlesCubo();
+    renderizarModoCubo();
+}
+
+function aplicarPresetCubo(preset) {
+    const elLinha = document.getElementById('cubo-linha-dim');
+    const elCol = document.getElementById('cubo-coluna-dim');
+    const elFunc = document.getElementById('cubo-funcao');
+    const elDet = document.getElementById('cubo-detalhar-faturas');
+    const elDup = document.getElementById('cubo-ocultar-consolidada');
+
+    if (elDet) elDet.checked = true;
+    if (elDup) elDup.checked = true;
+
+    if (preset === 'fatura_categoria') {
+        if (elLinha) elLinha.value = 'categoria';
+        if (elCol) elCol.value = 'statusFatura';
+        if (elFunc) elFunc.value = 'sum';
+        cuboColunasAtivas = ['data', 'descricao', 'cartao', 'parcela', 'categoria', 'statusFatura', 'valor'];
+    } else if (preset === 'matriz_cat_mes') {
+        if (elLinha) elLinha.value = 'categoria';
+        if (elCol) elCol.value = 'mesChave';
+        if (elFunc) elFunc.value = 'sum';
+        cuboColunasAtivas = ['mesChave', 'descricao', 'cartao', 'categoria', 'valor'];
+    } else {
+        if (elLinha) elLinha.value = 'none';
+        if (elCol) elCol.value = 'none';
+        if (elFunc) elFunc.value = 'sum';
+        cuboColunasAtivas = CUBO_COLUNAS_DEF.map(c => c.key);
+    }
+
+    inicializarControlesCubo();
+    renderizarModoCubo();
+}
+
+function obterStatusFaturaNoMes(cartaoId, mesChave) {
+    const idFatura = `fatura_${cartaoId}_${mesChave}`;
+    const f = (faturasFechadas || []).find(x => String(x.id) === String(idFatura));
+    if (!f) return 'Fatura Aberta';
+    return f.pago ? 'Fatura Fechada (Paga)' : 'Fatura Fechada (Pendente)';
+}
+
+function coletarRegistrosCubo() {
+    const filtroMes = document.getElementById('rep-filtro-mes')?.value || '';
+    const filtroTipo = document.getElementById('rep-filtro-tipo')?.value || 'todos';
+    const filtroCat = document.getElementById('rep-filtro-categoria')?.value || 'todas';
+    const filtroStatus = document.getElementById('rep-filtro-status')?.value || 'todos';
+
+    const detalharFaturas = document.getElementById('cubo-detalhar-faturas')?.checked ?? true;
+    const ocultarConsolidada = document.getElementById('cubo-ocultar-consolidada')?.checked ?? true;
+    const incluirFuturas = document.getElementById('cubo-incluir-futuras')?.checked ?? false;
+
+    const registros = [];
+    const mesesFechadosSet = new Set();
+
+    (transacoes || []).forEach(t => {
+        if (t.isFaturaConsolidada && ocultarConsolidada && detalharFaturas) {
+            const partes = String(t.id).split('_');
+            if (partes.length >= 3) {
+                mesesFechadosSet.add(`${partes[1]}_${partes[2]}`);
+            }
+            return;
+        }
+
+        const mesChave = (t.data || '').slice(0, 7);
+        const statusLabel = t.isFaturaConsolidada
+            ? (t.pago ? 'Fatura Fechada (Paga)' : 'Fatura Fechada (Pendente)')
+            : (t.pago ? 'Pago' : 'Pendente');
+
+        registros.push({
+            data: t.data || '',
+            mesChave,
+            descricao: t.descricao || '',
+            tipoRaw: t.tipo || 'despesa_variavel',
+            tipoLabel: t.tipo === 'receita' ? 'Receita' : (t.isFaturaConsolidada ? 'Fatura Consolidada' : (t.tipo === 'despesa_fixa' ? 'Despesa Fixa' : 'Despesa Variável')),
+            cartao: t.isFaturaConsolidada ? (t.descricao || 'Cartão') : '-',
+            parcela: '-',
+            categoria: t.categoria || 'Geral',
+            statusFatura: statusLabel,
+            pago: !!t.pago,
+            valor: Number(t.valor) || 0,
+            valorTotalCompra: Number(t.valor) || 0
+        });
+    });
+
+    if (detalharFaturas) {
+        (parcelamentos || []).forEach(p => {
+            const c = (cartoes || []).find(x => String(x.id) === String(p.cartaoId));
+            const nomeCartao = c ? c.nome : 'Cartão';
+            const dataBase = p.dataInicio || p.data || '';
+            if (!dataBase) return;
+
+            const [anoIni, mesIni] = dataBase.split('-').map(Number);
+            const totalParc = Number(p.totalParcelas) || 1;
+
+            for (let i = 0; i < totalParc; i++) {
+                const dParc = new Date(anoIni, (mesIni - 1) + i, 1);
+                const anoP = dParc.getFullYear();
+                const mesP = String(dParc.getMonth() + 1).padStart(2, '0');
+                const chaveP = `${anoP}-${mesP}`;
+
+                if (filtroMes && chaveP !== filtroMes) continue;
+                if (!filtroMes && !incluirFuturas) {
+                    const refChave = `${dataAtual.getFullYear()}-${String(dataAtual.getMonth() + 1).padStart(2, '0')}`;
+                    if (chaveP > refChave) continue;
+                }
+
+                const statusFatura = obterStatusFaturaNoMes(p.cartaoId, chaveP);
+                const pagoRef = statusFatura.includes('(Paga)') || statusFatura === 'Fatura Aberta';
+
+                registros.push({
+                    data: `${chaveP}-${String(c?.vencimento || 10).padStart(2, '0')}`,
+                    mesChave: chaveP,
+                    descricao: p.descricao || 'Compra Cartão',
+                    tipoRaw: 'cartao',
+                    tipoLabel: 'Cartão de Crédito',
+                    cartao: nomeCartao,
+                    parcela: `${i + 1}/${totalParc}x`,
+                    categoria: p.categoria || 'Geral',
+                    statusFatura,
+                    pago: pagoRef,
+                    valor: Number(p.valorParcela) || (Number(p.valorTotal) / totalParc) || 0,
+                    valorTotalCompra: Number(p.valorTotal) || 0
+                });
+            }
+        });
+    }
+
+    return registros.filter(r => {
+        if (filtroMes && r.mesChave !== filtroMes) return false;
+        if (filtroTipo !== 'todos' && r.tipoRaw !== filtroTipo) return false;
+        if (filtroCat !== 'todas' && r.categoria !== filtroCat) return false;
+        if (filtroStatus === 'pago' && !r.pago) return false;
+        if (filtroStatus === 'pendente' && r.pago) return false;
+        return true;
+    });
+}
+
+function agregarValores(valores, func, totalGeral) {
+    if (!valores.length) return 0;
+    const soma = valores.reduce((a, b) => a + b, 0);
+    if (func === 'sum') return soma;
+    if (func === 'count') return valores.length;
+    if (func === 'avg') return soma / valores.length;
+    if (func === 'min') return Math.min(...valores);
+    if (func === 'max') return Math.max(...valores);
+    if (func === 'pct') return totalGeral ? (soma / totalGeral) * 100 : 0;
+    return soma;
+}
+
+function formatarValorAgregado(val, func) {
+    if (func === 'count') return String(Math.round(val));
+    if (func === 'pct') return `${val.toFixed(1)}%`;
+    return formatarMoeda(val);
+}
+
+function renderizarModoCubo() {
+    const container = document.getElementById('cubo-resultado-container');
+    const statsEl = document.getElementById('cubo-resumo-stats');
+    if (!container) return;
+
+    const linhaDim = document.getElementById('cubo-linha-dim')?.value || 'categoria';
+    const colDim = document.getElementById('cubo-coluna-dim')?.value || 'none';
+    const func = document.getElementById('cubo-funcao')?.value || 'sum';
+    const metrica = document.getElementById('cubo-metrica')?.value || 'valor';
+
+    const dados = coletarRegistrosCubo();
+    const totalGeral = dados.reduce((acc, r) => acc + (Number(r[metrica]) || 0), 0);
+
+    if (statsEl) {
+        statsEl.textContent = `${dados.length} registro(s) | Base (${metrica === 'valorTotalCompra' ? 'Total Compra' : 'Parcela/Valor'}): ${formatarMoeda(totalGeral)}`;
+    }
+
+    if (!dados.length) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-muted">Nenhum dado encontrado para os filtros selecionados.</div>`;
+        cuboExportCache = { headers: [], rows: [], titulo: 'Cubo Financeiro' };
+        return;
+    }
+
+    // Modo Matriz Cruzada (Linhas x Colunas)
+    if (linhaDim !== 'none' && colDim !== 'none') {
+        const linhasSet = [...new Set(dados.map(d => d[linhaDim] || 'Não informado'))].sort();
+        const colsSet = [...new Set(dados.map(d => d[colDim] || 'Não informado'))].sort();
+
+        const mapa = {};
+        dados.forEach(d => {
+            const lk = d[linhaDim] || 'Não informado';
+            const ck = d[colDim] || 'Não informado';
+            mapa[lk] = mapa[lk] || {};
+            mapa[lk][ck] = mapa[lk][ck] || [];
+            mapa[lk][ck].push(Number(d[metrica]) || 0);
+        });
+
+        const headers = [linhaDim, ...colsSet, 'Total'];
+        const rows = linhasSet.map(lk => {
+            const valsLinha = [];
+            const cells = colsSet.map(ck => {
+                const arr = (mapa[lk] && mapa[lk][ck]) || [];
+                valsLinha.push(...arr);
+                return agregarValores(arr, func, totalGeral);
+            });
+            const totalLinha = agregarValores(valsLinha, func, totalGeral);
+            return [lk, ...cells, totalLinha];
+        });
+
+        cuboExportCache = {
+            headers,
+            rows: rows.map(r => [r[0], ...r.slice(1).map(v => formatarValorAgregado(v, func))]),
+            titulo: `Cubo_${linhaDim}_x_${colDim}`
+        };
+
+        let htmlTab = `<table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-subcard z-10"><tr class="border-b border-theme text-muted uppercase font-bold">`;
+        htmlTab += `<th class="py-2.5 px-3">${linhaDim}</th>`;
+        colsSet.forEach(c => { htmlTab += `<th class="py-2.5 px-3 text-right">${c}</th>`; });
+        htmlTab += `<th class="py-2.5 px-3 text-right text-emerald-400">Total</th></tr></thead><tbody class="divide-y divide-theme">`;
+
+        rows.forEach(r => {
+            htmlTab += `<tr class="hover:bg-subcard/60"><td class="py-2 px-3 font-semibold text-primary">${r[0]}</td>`;
+            r.slice(1).forEach((v, idx) => {
+                const isTotal = idx === r.length - 2;
+                htmlTab += `<td class="py-2 px-3 text-right ${isTotal ? 'font-extrabold text-emerald-400' : 'text-primary'}">${formatarValorAgregado(v, func)}</td>`;
+            });
+            htmlTab += `</tr>`;
+        });
+        htmlTab += `</tbody></table>`;
+        container.innerHTML = htmlTab;
+        return;
+    }
+
+    // Modo Agrupado por Linha
+    if (linhaDim !== 'none') {
+        const grupos = {};
+        dados.forEach(d => {
+            const k = d[linhaDim] || 'Não informado';
+            grupos[k] = grupos[k] || [];
+            grupos[k].push(d);
+        });
+
+        const chaves = Object.keys(grupos).sort();
+        const headers = [linhaDim, 'Qtd Itens', 'Função', 'Resultado'];
+        const rows = chaves.map(k => {
+            const arr = grupos[k].map(x => Number(x[metrica]) || 0);
+            const res = agregarValores(arr, func, totalGeral);
+            return [k, arr.length, func.toUpperCase(), formatarValorAgregado(res, func)];
+        });
+        cuboExportCache = { headers, rows, titulo: `Cubo_Agrupado_${linhaDim}` };
+
+        let htmlTab = `<table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-subcard z-10"><tr class="border-b border-theme text-muted uppercase font-bold">
+            <th class="py-2.5 px-3">${linhaDim}</th>
+            <th class="py-2.5 px-3 text-center">Itens</th>
+            <th class="py-2.5 px-3 text-right">Resultado (${func.toUpperCase()})</th>
+        </tr></thead><tbody class="divide-y divide-theme">`;
+
+        chaves.forEach(k => {
+            const itensGrupo = grupos[k];
+            const arr = itensGrupo.map(x => Number(x[metrica]) || 0);
+            const res = agregarValores(arr, func, totalGeral);
+            htmlTab += `
+                <tr class="hover:bg-subcard/60">
+                    <td class="py-2.5 px-3 font-bold text-primary">${k}</td>
+                    <td class="py-2.5 px-3 text-center text-muted">${itensGrupo.length}</td>
+                    <td class="py-2.5 px-3 text-right font-extrabold text-emerald-400">${formatarValorAgregado(res, func)}</td>
+                </tr>
+            `;
+        });
+        htmlTab += `</tbody></table>`;
+        container.innerHTML = htmlTab;
+        return;
+    }
+
+    // Modo Lista Formatável com Colunas Escolhidas
+    const colsVisiveis = CUBO_COLUNAS_DEF.filter(c => cuboColunasAtivas.includes(c.key));
+    const headers = colsVisiveis.map(c => c.label);
+    const rows = dados.map(d => colsVisiveis.map(c => c.num ? formatarMoeda(d[c.key]) : (d[c.key] || '-')));
+    cuboExportCache = { headers, rows, titulo: 'Cubo_Detalhado' };
+
+    let htmlTab = `<table class="w-full text-left border-collapse text-xs"><thead class="sticky top-0 bg-subcard z-10"><tr class="border-b border-theme text-muted uppercase font-bold">`;
+    colsVisiveis.forEach(c => {
+        htmlTab += `<th class="py-2.5 px-3 ${c.align === 'right' ? 'text-right' : ''}">${c.label}</th>`;
+    });
+    htmlTab += `</tr></thead><tbody class="divide-y divide-theme">`;
+
+    dados.forEach(d => {
+        htmlTab += `<tr class="hover:bg-subcard/60">`;
+        colsVisiveis.forEach(c => {
+            const val = c.num ? formatarMoeda(d[c.key]) : (d[c.key] || '-');
+            htmlTab += `<td class="py-2 px-3 ${c.align === 'right' ? 'text-right font-bold text-primary' : 'text-primary'}">${val}</td>`;
+        });
+        htmlTab += `</tr>`;
+    });
+    htmlTab += `</tbody></table>`;
+    container.innerHTML = htmlTab;
+}
+
+function exportarCubo(formato) {
+    if (!cuboExportCache.rows || !cuboExportCache.rows.length) {
+        alert('Não há dados no Modo Cubo para exportar.');
+        return;
+    }
+    if (formato === 'excel') {
+        const wsData = [cuboExportCache.headers, ...cuboExportCache.rows];
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Modo_Cubo');
+        XLSX.writeFile(wb, `${cuboExportCache.titulo}_${Date.now()}.xlsx`);
+    } else {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape' });
+        doc.setFontSize(13);
+        doc.text(`Modo Cubo - ${cuboExportCache.titulo}`, 14, 14);
+        doc.autoTable({
+            startY: 22,
+            head: [cuboExportCache.headers],
+            body: cuboExportCache.rows,
+            theme: 'striped',
+            headStyles: { fillColor: [16, 185, 129] },
+            styles: { fontSize: 8 }
+        });
+        doc.save(`${cuboExportCache.titulo}_${Date.now()}.pdf`);
+    }
+}
+
+const _origGerarPreviaRelatorio = typeof gerarPreviaRelatorio === 'function' ? gerarPreviaRelatorio : null;
+window.gerarPreviaRelatorio = function() {
+    if (_origGerarPreviaRelatorio) _origGerarPreviaRelatorio();
+    if (!document.getElementById('cubo-colunas-checks')?.children.length) {
+        inicializarControlesCubo();
+    }
+    renderizarModoCubo();
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    inicializarControlesCubo();
+    renderizarModoCubo();
+});
+</script>
+
+</body>
+</html>
